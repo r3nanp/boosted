@@ -2,7 +2,7 @@
 
 import { toast } from "sonner";
 import { useSupabaseBrowser } from "@/lib/supabase/client";
-import { Todo } from "@/lib/supabase/types";
+import type { Todo } from "@/lib/supabase/types";
 import {
   useMutation,
   useQueryClient,
@@ -13,7 +13,7 @@ import { createTodo } from "@/lib/queries/create-todo";
 import { deleteTodo } from "@/lib/queries/delete-todo";
 import { updateTodo } from "@/lib/queries/update-todo";
 
-export function useTodos() {
+export function useTodos(email: string) {
   const supabase = useSupabaseBrowser();
   const {
     data,
@@ -21,8 +21,8 @@ export function useTodos() {
     error,
     refetch: refreshTodos,
   } = useSuspenseQuery({
-    queryKey: ["todos"],
-    queryFn: () => getTodos(supabase),
+    queryKey: ["todos", email],
+    queryFn: () => getTodos(supabase, email),
   });
 
   return {
@@ -33,15 +33,19 @@ export function useTodos() {
   };
 }
 
-export const useToggleTodo = () => {
+export const useToggleTodo = (email: string) => {
   const supabase = useSupabaseBrowser();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ["toggleTodo"],
+    mutationKey: ["toggleTodo", email],
     mutationFn: async ({ id }: { id: string }) => {
       try {
-        const { data } = await updateTodo(supabase, id, { completed_at: null });
+        const { data } = await updateTodo(supabase, {
+          id,
+          updates: { completed_at: new Date().toISOString() },
+          email,
+        });
 
         return data;
       } catch (err) {
@@ -50,7 +54,7 @@ export const useToggleTodo = () => {
       }
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["todos"] });
+      await queryClient.invalidateQueries({ queryKey: ["todos", email] });
 
       toast.success("Todo toggled", {
         icon: "🔄",
@@ -62,7 +66,7 @@ export const useToggleTodo = () => {
   });
 };
 
-export const useCreateTodo = () => {
+export const useCreateTodo = (email: string) => {
   const supabase = useSupabaseBrowser();
   const queryClient = useQueryClient();
 
@@ -70,7 +74,7 @@ export const useCreateTodo = () => {
     mutationKey: ["createTodo"],
     mutationFn: async (todo: Pick<Todo, "description" | "title">) => {
       try {
-        const { data } = await createTodo(supabase, todo);
+        const data = await createTodo(supabase, todo, email);
 
         return data;
       } catch (err) {
@@ -80,7 +84,7 @@ export const useCreateTodo = () => {
       }
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["todos"] });
+      await queryClient.invalidateQueries({ queryKey: ["todos", email] });
 
       toast.success("Todo created", {
         icon: "✅",
@@ -92,7 +96,7 @@ export const useCreateTodo = () => {
   });
 };
 
-export const useDeleteTodo = () => {
+export const useDeleteTodo = (email: string) => {
   const supabase = useSupabaseBrowser();
   const queryClient = useQueryClient();
 
@@ -100,7 +104,7 @@ export const useDeleteTodo = () => {
     mutationKey: ["deleteTodo"],
     mutationFn: async (id: string) => {
       try {
-        const { error: deleteError } = await deleteTodo(supabase, id);
+        const { error: deleteError } = await deleteTodo(supabase, id, email);
 
         if (deleteError) {
           throw deleteError;
@@ -111,7 +115,7 @@ export const useDeleteTodo = () => {
       }
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["todos"] });
+      await queryClient.invalidateQueries({ queryKey: ["todos", email] });
 
       toast.success("Todo deleted", {
         icon: "🗑️",
@@ -123,7 +127,7 @@ export const useDeleteTodo = () => {
   });
 };
 
-export const useUpdateTodo = () => {
+export const useUpdateTodo = (email: string) => {
   const supabase = useSupabaseBrowser();
   const queryClient = useQueryClient();
 
@@ -137,7 +141,7 @@ export const useUpdateTodo = () => {
       updates: Partial<Todo>;
     }) => {
       try {
-        const { data } = await updateTodo(supabase, id, updates);
+        const { data } = await updateTodo(supabase, { id, updates, email });
 
         if (!data) {
           throw new Error("Todo not found");
@@ -150,7 +154,7 @@ export const useUpdateTodo = () => {
       }
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["todos"] });
+      await queryClient.invalidateQueries({ queryKey: ["todos", email] });
 
       toast.success("Todo updated", {
         icon: "✅",

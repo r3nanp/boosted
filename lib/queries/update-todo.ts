@@ -2,13 +2,20 @@ import { Todo, TypedSupabaseClient } from "../supabase/types";
 
 export async function updateTodo(
   client: TypedSupabaseClient,
-  id: string,
-  updates: Partial<Todo>
+  {
+    id,
+    updates,
+    email,
+  }: {
+    id: string;
+    updates: Partial<Todo>;
+    email: string;
+  }
 ) {
   const { data, error } = await client
-    .from("todos")
+    .from("users")
     .select()
-    .eq("id", id)
+    .eq("email", email)
     .single();
 
   if (!data || error) {
@@ -19,7 +26,10 @@ export async function updateTodo(
     .from("todos")
     .update(updates)
     .eq("id", id)
-    .select()
+    .eq("user_id", data.id)
+    .select(
+      "id, title, description, completed_at, created_at, updated_at, order"
+    )
     .single();
 
   return { data: updatedData, error: updatedError };

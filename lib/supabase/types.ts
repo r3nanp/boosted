@@ -28,6 +28,7 @@ export type Database = {
           pomodoro_target: number | null;
           title: string;
           updated_at: string | null;
+          user_id: string | null;
         };
         Insert: {
           color?: string | null;
@@ -40,6 +41,7 @@ export type Database = {
           pomodoro_target?: number | null;
           title: string;
           updated_at?: string | null;
+          user_id?: string | null;
         };
         Update: {
           color?: string | null;
@@ -52,6 +54,33 @@ export type Database = {
           pomodoro_target?: number | null;
           title?: string;
           updated_at?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "todos_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      users: {
+        Row: {
+          created_at: string | null;
+          email: string;
+          id: string;
+        };
+        Insert: {
+          created_at?: string | null;
+          email: string;
+          id?: string;
+        };
+        Update: {
+          created_at?: string | null;
+          email?: string;
+          id?: string;
         };
         Relationships: [];
       };
@@ -70,8 +99,18 @@ export type Database = {
     };
   };
 };
-export type Todo = Tables<"todos">;
 
+export type Todo = Pick<
+  Tables<"todos">,
+  | "id"
+  | "title"
+  | "description"
+  | "completed_at"
+  | "created_at"
+  | "updated_at"
+  | "order"
+>;
+export type User = Pick<Tables<"users">, "email" | "created_at">;
 export type TypedSupabaseClient = SupabaseClient<Database>;
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;

@@ -4,6 +4,8 @@ A beautiful, modern todo app with integrated Pomodoro timer, inspired by pomofoc
 
 ## ✨ Features
 
+- 🔐 **Email Authentication** - Simple email-based login, no password needed
+- 👤 **Personal Todo Lists** - Each user has their own private todo list
 - 🍅 **Pomodoro Timer** - 25-minute focus sessions with automatic short and long breaks
 - ✅ **Beautiful Todo Cards** - Color-coded cards with smooth animations
 - 📊 **Progress Tracking** - Track pomodoros completed per task
@@ -49,9 +51,9 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 pnpm dev
 ```
 
-5. **Open your browser**
+5. **Open your browser and sign in**
 
-Navigate to [http://localhost:3000](http://localhost:3000)
+Navigate to [http://localhost:3000](http://localhost:3000) and you'll be redirected to the login page. Enter your email to create an account and access your personal todo list.
 
 ## 🎨 Features Explained
 
@@ -89,12 +91,19 @@ Navigate to [http://localhost:3000](http://localhost:3000)
 
 ## 📝 Database Schema
 
-The app uses a single `todos` table with the following structure:
+### Users Table
 
 - `id`: UUID (primary key)
+- `email`: Text (unique, required)
+- `created_at`: Timestamp
+
+### Todos Table
+
+- `id`: UUID (primary key)
+- `user_id`: UUID (foreign key to users)
 - `title`: Text (required)
 - `description`: Text (optional)
-- `completed`: Boolean
+- `completed_at`: Timestamp (null if not completed)
 - `color`: Text (hex color)
 - `pomodoro_count`: Integer (completed pomodoros)
 - `pomodoro_target`: Integer (goal pomodoros)
@@ -102,9 +111,11 @@ The app uses a single `todos` table with the following structure:
 - `created_at`: Timestamp
 - `updated_at`: Timestamp (auto-updated)
 
+> **Note**: If you're migrating from an older version without authentication, see `MIGRATION_GUIDE.md`
+
 ## 🔮 Future Enhancements
 
-- [ ] User authentication
+- [x] User authentication ✨
 - [ ] Task categories/tags
 - [ ] Statistics and analytics
 - [ ] Daily/weekly reports

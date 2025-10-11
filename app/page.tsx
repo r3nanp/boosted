@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, Suspense, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Loader2, AlertCircle } from "lucide-react";
+import { Plus, Loader2, AlertCircle, LogOut } from "lucide-react";
 import TodoCard from "@/components/TodoCard";
 import CreateTodoModal from "@/components/CreateTodoModal";
 import {
@@ -10,22 +11,54 @@ import {
   useDeleteTodo,
   useTodos,
   useToggleTodo,
+  useUpdateTodo,
 } from "@/hooks/useTodos";
+import { useUser } from "@/lib/auth-context";
+import type { Todo } from "@/lib/supabase/types";
+import { UpsertTodo } from "@/components/UpsertTodo";
 
-function BoostedHeader() {
+function BoostedHeader({
+  onLogout,
+  userEmail,
+}: {
+  onLogout: () => void;
+  userEmail: string;
+}) {
   return (
     <motion.header
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       className="mb-8"
     >
-      <h1 className="text-4xl sm:text-5xl font-semibold mb-2 color-[var(--text-primary)]">
-        Boosted
-      </h1>
-      <p style={{ color: "var(--text-muted)" }}>
-        Boosted is a simple todo app with AI-powered tasks to help you stay
-        focused and productive
-      </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-4xl sm:text-5xl font-semibold mb-2 color-[var(--text-primary)]">
+            Boosted
+          </h1>
+          <p style={{ color: "var(--text-muted)" }}>
+            Boosted is a simple todo app with AI-powered tasks to help you stay
+            focused and productive
+          </p>
+          <p className="text-sm mt-2" style={{ color: "var(--text-muted)" }}>
+            Signed in as:{" "}
+            <span style={{ color: "var(--cerulean)" }}>{userEmail}</span>
+          </p>
+        </div>
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={onLogout}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all"
+          style={{
+            backgroundColor: "var(--gunmetal)",
+            color: "var(--text-primary)",
+          }}
+          title="Sign out"
+        >
+          <LogOut className="w-4 h-4" />
+          <span className="hidden sm:inline">Sign out</span>
+        </motion.button>
+      </div>
     </motion.header>
   );
 }
@@ -34,20 +67,20 @@ function TodosSection({
   onToggle,
   onDelete,
   onCreate,
+  onEditOpen,
   openModal,
   setOpenModal,
+  email,
 }: {
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
-  onCreate: (todoData: {
-    title: string;
-    description: string;
-    color: string;
-  }) => Promise<void>;
+  onCreate: (todoData: Pick<Todo, "title" | "description">) => Promise<void>;
+  onEditOpen: (todo: Todo) => void;
   openModal: boolean;
   setOpenModal: (open: boolean) => void;
+  email: string;
 }) {
-  const { todos, isLoading, error } = useTodos();
+  const { todos, isLoading, error } = useTodos(email);
 
   const activeTodos = todos.filter((t) => t.completed_at === null);
   const completedTodos = todos.filter((t) => t.completed_at !== null);
@@ -59,11 +92,10 @@ function TodosSection({
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => setOpenModal(true)}
-          className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all"
+          className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all color-[var(--text-primary)]"
           style={{
             background:
               "linear-gradient(135deg, var(--cerulean) 0%, var(--dark-slate-gray) 100%)",
-            color: "var(--text-primary)",
           }}
         >
           <Plus className="w-5 h-5" />
@@ -144,6 +176,7 @@ function TodosSection({
                     todo={todo}
                     onToggle={onToggle}
                     onDelete={onDelete}
+                    onEdit={() => onEditOpen(todo)}
                   />
                 ))}
               </AnimatePresence>
@@ -167,6 +200,7 @@ function TodosSection({
                     todo={todo}
                     onToggle={onToggle}
                     onDelete={onDelete}
+                    onEdit={() => onEditOpen(todo)}
                   />
                 ))}
               </AnimatePresence>
@@ -175,26 +209,147 @@ function TodosSection({
         )}
       </div>
 
-      <CreateTodoModal
-        isOpen={openModal}
-        onClose={() => setOpenModal(false)}
-        onCreate={onCreate}
-      />
+      {openModal ? (
+        <CreateTodoModal isOpen={openModal} onClose={() => setOpenModal(false)}>
+          <UpsertTodo
+            todo={null}
+            onSubmit={({ title, description }) => {
+              onCreate({ title, description });
+              setOpenModal(false);
+            }}
+            onClose={() => setOpenModal(false)}
+          />
+        </CreateTodoModal>
+      ) : null}
     </>
   );
 }
 
-export default function Home() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const createTodoMutation = useCreateTodo();
-  const toggleTodoMutation = useToggleTodo();
-  const deleteTodoMutation = useDeleteTodo();
-
-  const handleCreateTodo = async (todoData: {
+function EditTodoModal({
+  todo,
+  isOpen,
+  onClose,
+  onEdit,
+}: {
+  todo: Todo | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onEdit: (update: {
+    id: string;
     title: string;
     description: string;
-  }) => {
+  }) => Promise<void>;
+}) {
+  const [title, setTitle] = useState(todo?.title ?? "");
+  const [description, setDescription] = useState(todo?.description ?? "");
+
+  useEffect(() => {
+    if (todo) {
+      setTitle(todo.title ?? "");
+      setDescription(todo.description ?? "");
+    }
+  }, [todo, isOpen]);
+
+  if (!todo) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+
+    onEdit({
+      id: todo.id,
+      title: title.trim(),
+      description: description.trim(),
+    });
+  };
+
+  return (
+    <CreateTodoModal isOpen={isOpen} onClose={onClose} isEdit>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label
+            className="block text-sm font-medium mb-2"
+            style={{ color: "var(--text-primary)" }}
+          >
+            Title *
+          </label>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Edit title"
+            className="w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent hover:border-[rgba(255, 255, 255, 0.2)]"
+            style={{
+              backgroundColor: "var(--gunmetal)",
+              borderColor: "var(--cerulean)",
+              color: "var(--text-primary)",
+            }}
+            required
+          />
+        </div>
+
+        <div>
+          <label
+            className="block text-sm font-medium mb-2"
+            style={{ color: "var(--text-primary)" }}
+          >
+            Description
+          </label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Edit description..."
+            rows={3}
+            className="w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent resize-none hover:border-[rgba(255, 255, 255, 0.2)] focus:border-[rgba(255, 255, 255, 0.2)] bg-[var(--gunmetal)] color-[var(--text-primary)]"
+          />
+        </div>
+
+        <div className="flex gap-3 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-1 px-6 py-3 rounded-xl font-medium transition-colors hover:bg-[rgba(255, 255, 255, 0.1)] color-[var(--text-primary)] bg-[var(--gunmetal)]"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="flex-1 px-6 py-3 rounded-xl font-medium transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 hover:bg-[#3a8db5] bg-[var(--cerulean)] color-[var(--text-primary)]"
+          >
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </CreateTodoModal>
+  );
+}
+
+export default function Home() {
+  const { user, isLoading: authLoading } = useUser();
+  const router = useRouter();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editTodo, setEditTodo] = useState<Todo | null>(null);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, authLoading, router]);
+
+  if (!user) {
+    return null;
+  }
+
+  const createTodoMutation = useCreateTodo(user.email);
+  const toggleTodoMutation = useToggleTodo(user.email);
+  const deleteTodoMutation = useDeleteTodo(user.email);
+  const updateTodoMutation = useUpdateTodo(user.email);
+
+  const handleCreateTodo = async (
+    todoData: Pick<Todo, "title" | "description">
+  ) => {
     try {
       await createTodoMutation.mutateAsync(todoData);
       setIsModalOpen(false);
@@ -211,10 +366,46 @@ export default function Home() {
     await deleteTodoMutation.mutateAsync(id);
   };
 
+  const handleEditOpen = (todo: Todo) => {
+    setEditTodo(todo);
+    setIsEditModalOpen(true);
+  };
+
+  const handleEditTodo = async ({
+    id,
+    title,
+    description,
+  }: {
+    id: string;
+    title: string;
+    description: string;
+  }) => {
+    try {
+      await updateTodoMutation.mutateAsync({
+        id,
+        updates: { title, description },
+      });
+      setIsEditModalOpen(false);
+      setEditTodo(null);
+    } catch (err) {
+      console.error("Failed to edit todo:", err);
+    }
+  };
+
+  const handleEditModalClose = () => {
+    setIsEditModalOpen(false);
+    setEditTodo(null);
+  };
+
+  const handleLogout = () => {
+    router.push("/login");
+    window.localStorage.removeItem("boosted_user");
+  };
+
   return (
     <div className="min-h-screen">
       <div className="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        <BoostedHeader />
+        <BoostedHeader onLogout={handleLogout} userEmail={user.email} />
 
         <Suspense
           fallback={
@@ -230,10 +421,21 @@ export default function Home() {
             onToggle={handleToggleTodo}
             onDelete={handleDeleteTodo}
             onCreate={handleCreateTodo}
+            onEditOpen={handleEditOpen}
             openModal={isModalOpen}
             setOpenModal={setIsModalOpen}
+            email={user.email}
           />
         </Suspense>
+
+        {isEditModalOpen && editTodo && (
+          <EditTodoModal
+            todo={editTodo}
+            isOpen={isEditModalOpen}
+            onClose={handleEditModalClose}
+            onEdit={handleEditTodo}
+          />
+        )}
       </div>
     </div>
   );

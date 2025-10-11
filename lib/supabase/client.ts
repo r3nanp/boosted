@@ -18,5 +18,5 @@ function getSupabaseBrowserClient() {
 }
 
 export function useSupabaseBrowser() {
-  return useMemo(getSupabaseBrowserClient, []);
+  return getSupabaseBrowserClient();
 }

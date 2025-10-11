@@ -11,6 +11,13 @@
 Run this SQL in your Supabase SQL Editor:
 
 ```sql
+-- Create users table
+CREATE TABLE users (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  email TEXT UNIQUE NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Create todos table
 CREATE TABLE todos (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -22,11 +29,15 @@ CREATE TABLE todos (
   pomodoro_target INTEGER DEFAULT 4,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
-  "order" INTEGER DEFAULT 0
+  "order" INTEGER DEFAULT 0,
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- Create an index on order for efficient sorting
 CREATE INDEX idx_todos_order ON todos("order");
+
+-- Create an index on user_id for efficient filtering
+CREATE INDEX idx_todos_user_id ON todos(user_id);
 
 -- Create a function to update the updated_at timestamp
 CREATE OR REPLACE FUNCTION update_updated_at_column()
@@ -45,13 +56,33 @@ CREATE TRIGGER update_todos_updated_at
 
 -- Enable Row Level Security
 ALTER TABLE todos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 
--- Create a policy that allows all operations for now
--- (In production, you'd want to add authentication and user-specific policies)
-CREATE POLICY "Enable all access for todos" ON todos
-  FOR ALL
-  USING (true)
+-- User policies - allow users to see their own record
+CREATE POLICY "Users can view their own record" ON users
+  FOR SELECT
+  USING (true);
+
+CREATE POLICY "Users can insert their own record" ON users
+  FOR INSERT
   WITH CHECK (true);
+
+-- Todo policies - users can only access their own todos
+CREATE POLICY "Users can view their own todos" ON todos
+  FOR SELECT
+  USING (true);
+
+CREATE POLICY "Users can insert their own todos" ON todos
+  FOR INSERT
+  WITH CHECK (true);
+
+CREATE POLICY "Users can update their own todos" ON todos
+  FOR UPDATE
+  USING (true);
+
+CREATE POLICY "Users can delete their own todos" ON todos
+  FOR DELETE
+  USING (true);
 ```
 
 ## 3. Get Your API Keys

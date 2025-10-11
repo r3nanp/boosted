@@ -9,10 +9,12 @@ export default function TodoCard({
   todo,
   onToggle,
   onDelete,
+  onEdit,
 }: {
   todo: Todo;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
+  onEdit?: () => void;
 }) {
   const isCompleted = todo.completed_at !== null;
 
@@ -26,7 +28,10 @@ export default function TodoCard({
       transition={{ duration: 0.2 }}
       className="group relative"
     >
-      <div className="rounded-2xl p-5 shadow-md hover:shadow-xl transition-all duration-200 bg-[var(--dark-slate-gray)] border border-[rgba(41,120,160,0.3)]">
+      <div
+        onClick={onEdit}
+        className="rounded-2xl p-5 shadow-md hover:shadow-xl transition-all duration-200 bg-[var(--dark-slate-gray)] border border-[rgba(41,120,160,0.3)] cursor-pointer"
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <h3
