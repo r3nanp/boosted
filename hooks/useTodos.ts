@@ -76,6 +76,16 @@ export const useCreateTodo = (email: string) => {
       try {
         const data = await createTodo(supabase, todo, email);
 
+        await fetch("/api/v1/webhook", {
+          method: "POST",
+          body: JSON.stringify({
+            id: data.id,
+            email,
+            title: todo.title,
+            description: todo.description ?? null,
+          }),
+        });
+
         return data;
       } catch (err) {
         console.error("Error creating todo:", err);
