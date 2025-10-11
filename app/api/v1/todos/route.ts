@@ -8,6 +8,30 @@ const GETSchema = z.object({
   email: z.email(),
 });
 
+export const OPTIONS = async () => {
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    },
+  });
+};
+
+export const HEAD = async (req: Request) => {
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    },
+  });
+};
+
 export const GET = async (req: Request) => {
   const { searchParams } = new URL(req.url);
   const spEmail = searchParams.get("email");
@@ -23,6 +47,9 @@ export const GET = async (req: Request) => {
       {
         headers: {
           "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
         },
         status: 422,
       }
@@ -48,6 +75,9 @@ export const GET = async (req: Request) => {
     return new Response(JSON.stringify(todos), {
       headers: {
         "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
       },
       status: 200,
     });
@@ -59,6 +89,12 @@ export const GET = async (req: Request) => {
       }),
       {
         status: 500,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+        },
       }
     );
   }
@@ -83,7 +119,15 @@ export const POST = async (req: Request) => {
       JSON.stringify({
         ok: false,
         error: errors,
-      })
+      }),
+      {
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+        },
+      }
     );
   }
 
@@ -100,6 +144,9 @@ export const POST = async (req: Request) => {
       {
         headers: {
           "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
         },
       }
     );
@@ -111,6 +158,12 @@ export const POST = async (req: Request) => {
       }),
       {
         status: 500,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+        },
       }
     );
   }
@@ -129,8 +182,19 @@ export const PUT = async (req: Request) => {
 
   if (!parsedResult.success) {
     return new Response(
-      JSON.stringify({ ok: false, error: parsedResult.error.message }),
-      { status: 400 }
+      JSON.stringify({
+        ok: false,
+        error: parsedResult.error.message,
+      }),
+      {
+        status: 400,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+        },
+      }
     );
   }
 
@@ -143,7 +207,15 @@ export const PUT = async (req: Request) => {
       email,
     });
 
-    return new Response(JSON.stringify({ ok: true, todo }), { status: 200 });
+    return new Response(JSON.stringify({ ok: true, todo }), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+      },
+    });
   } catch (error) {
     return new Response(
       JSON.stringify({
@@ -152,6 +224,12 @@ export const PUT = async (req: Request) => {
       }),
       {
         status: 500,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+        },
       }
     );
   }
