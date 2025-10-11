@@ -334,6 +334,12 @@ export default function Home() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editTodo, setEditTodo] = useState<Todo | null>(null);
 
+  // All hooks must be called before any early returns
+  const createTodoMutation = useCreateTodo(user?.email || "");
+  const toggleTodoMutation = useToggleTodo(user?.email || "");
+  const deleteTodoMutation = useDeleteTodo(user?.email || "");
+  const updateTodoMutation = useUpdateTodo(user?.email || "");
+
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login");
@@ -343,11 +349,6 @@ export default function Home() {
   if (!user) {
     return null;
   }
-
-  const createTodoMutation = useCreateTodo(user.email);
-  const toggleTodoMutation = useToggleTodo(user.email);
-  const deleteTodoMutation = useDeleteTodo(user.email);
-  const updateTodoMutation = useUpdateTodo(user.email);
 
   const handleCreateTodo = async (
     todoData: Pick<Todo, "title" | "description">

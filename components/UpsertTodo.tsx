@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Todo } from "@/lib/supabase/types";
+import TextArea from "react-expanding-textarea";
 
 export const UpsertTodo = ({
   onSubmit,
@@ -56,12 +57,12 @@ export const UpsertTodo = ({
         >
           Description
         </label>
-        <textarea
+        <TextArea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Add details..."
           rows={3}
-          className="w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent resize-none hover:border-[rgba(255, 255, 255, 0.2)] focus:border-[rgba(255, 255, 255, 0.2)] bg-[var(--gunmetal)] color-[var(--text-primary)]"
+          className="w-full px-4 py-3 h-full rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent hover:border-[rgba(255, 255, 255, 0.2)] focus:border-[rgba(255, 255, 255, 0.2)] bg-[var(--gunmetal)] color-[var(--text-primary)]"
         />
       </div>
 

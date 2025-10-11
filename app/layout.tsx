@@ -3,8 +3,6 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Poppins } from "next/font/google";
-import { queryClient } from "@/lib/query-client";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import Providers from "./providers";
 
@@ -23,6 +21,7 @@ export const metadata: Metadata = {
   title: "Boosted - Focus on the things that matter",
   description:
     "Boosted is a simple todo app with AI-powered tasks to help you stay focused and productive",
+  icons: "https://boosted-beta.vercel.app/logo.png",
 };
 
 export default function RootLayout({

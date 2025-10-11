@@ -25,7 +25,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Omit<User, "id"> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Restore user info from localStorage if present
   useEffect(() => {
     const local = localStorage.getItem("boosted_user");
     if (local) {

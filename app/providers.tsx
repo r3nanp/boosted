@@ -9,17 +9,15 @@ import { Loader2 } from "lucide-react";
 export default function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <UserProvider>
-        <Suspense
-          fallback={
-            <div className="min-h-screen flex items-center justify-center">
-              <Loader2 className="w-8 h-8 animate-spin color-[var(--cerulean)]" />
-            </div>
-          }
-        >
-          {children}
-        </Suspense>
-      </UserProvider>
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center">
+            <Loader2 className="w-8 h-8 animate-spin color-[var(--cerulean)]" />
+          </div>
+        }
+      >
+        <UserProvider>{children}</UserProvider>
+      </Suspense>
     </QueryClientProvider>
   );
 }
