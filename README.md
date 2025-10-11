@@ -1,4 +1,4 @@
-# 🚀 Boosted - AI-Powered Todo & Pomodoro App
+# 🚀 Boosted - AI-Powered Todo
 
 A modern, intelligent todo application that combines the power of AI workflows with beautiful design. Create tasks through natural conversation, manage them with a Pomodoro timer, and boost your productivity with automated workflows.
 
