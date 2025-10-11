@@ -1,103 +1,240 @@
-import Image from "next/image";
+"use client";
+
+import { useState, Suspense } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Plus, Loader2, AlertCircle } from "lucide-react";
+import TodoCard from "@/components/TodoCard";
+import CreateTodoModal from "@/components/CreateTodoModal";
+import {
+  useCreateTodo,
+  useDeleteTodo,
+  useTodos,
+  useToggleTodo,
+} from "@/hooks/useTodos";
+
+function BoostedHeader() {
+  return (
+    <motion.header
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mb-8"
+    >
+      <h1 className="text-4xl sm:text-5xl font-semibold mb-2 color-[var(--text-primary)]">
+        Boosted
+      </h1>
+      <p style={{ color: "var(--text-muted)" }}>
+        Boosted is a simple todo app with AI-powered tasks to help you stay
+        focused and productive
+      </p>
+    </motion.header>
+  );
+}
+
+function TodosSection({
+  onToggle,
+  onDelete,
+  onCreate,
+  openModal,
+  setOpenModal,
+}: {
+  onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
+  onCreate: (todoData: {
+    title: string;
+    description: string;
+    color: string;
+  }) => Promise<void>;
+  openModal: boolean;
+  setOpenModal: (open: boolean) => void;
+}) {
+  const { todos, isLoading, error } = useTodos();
+
+  const activeTodos = todos.filter((t) => t.completed_at === null);
+  const completedTodos = todos.filter((t) => t.completed_at !== null);
+
+  return (
+    <>
+      <div className="space-y-6">
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={() => setOpenModal(true)}
+          className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all"
+          style={{
+            background:
+              "linear-gradient(135deg, var(--cerulean) 0%, var(--dark-slate-gray) 100%)",
+            color: "var(--text-primary)",
+          }}
+        >
+          <Plus className="w-5 h-5" />
+          Create New Task
+        </motion.button>
+
+        {isLoading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2
+              className="w-8 h-8 animate-spin"
+              style={{ color: "var(--cerulean)" }}
+            />
+          </div>
+        )}
+
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-center gap-3 p-4 rounded-2xl border"
+            style={{
+              backgroundColor: "rgba(255, 100, 100, 0.1)",
+              borderColor: "rgba(255, 100, 100, 0.3)",
+              color: "var(--text-primary)",
+            }}
+          >
+            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+            <div>
+              <p className="font-medium">Error loading todos</p>
+              <p className="text-sm opacity-90">
+                {typeof error === "string"
+                  ? error
+                  : error instanceof Error
+                  ? error.message
+                  : "Unknown error"}
+              </p>
+              <p className="text-sm mt-2 opacity-75">
+                Make sure you've set up Supabase correctly. Check
+                SUPABASE_SETUP.md
+              </p>
+            </div>
+          </motion.div>
+        )}
+
+        {!isLoading && !error && todos.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-center py-12 px-6 rounded-2xl shadow-md"
+            style={{ backgroundColor: "var(--dark-slate-gray)" }}
+          >
+            <div className="text-6xl mb-4">📝</div>
+            <h3
+              className="text-xl font-semibold mb-2"
+              style={{ color: "var(--text-primary)" }}
+            >
+              No tasks yet
+            </h3>
+            <p className="mb-6" style={{ color: "var(--text-muted)" }}>
+              Create your first task and start being productive!
+            </p>
+          </motion.div>
+        )}
+
+        {!isLoading && activeTodos.length > 0 && (
+          <div className="space-y-4">
+            <h2
+              className="text-xl font-semibold px-2"
+              style={{ color: "var(--text-primary)" }}
+            >
+              Active Tasks ({activeTodos.length})
+            </h2>
+            <div className="grid gap-4">
+              <AnimatePresence mode="popLayout">
+                {activeTodos.map((todo) => (
+                  <TodoCard
+                    key={todo.id}
+                    todo={todo}
+                    onToggle={onToggle}
+                    onDelete={onDelete}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+          </div>
+        )}
+
+        {!isLoading && completedTodos.length > 0 && (
+          <div className="space-y-4">
+            <h2
+              className="text-xl font-semibold px-2"
+              style={{ color: "var(--text-primary)" }}
+            >
+              Completed ({completedTodos.length})
+            </h2>
+            <div className="grid gap-4">
+              <AnimatePresence mode="popLayout">
+                {completedTodos.map((todo) => (
+                  <TodoCard
+                    key={todo.id}
+                    todo={todo}
+                    onToggle={onToggle}
+                    onDelete={onDelete}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <CreateTodoModal
+        isOpen={openModal}
+        onClose={() => setOpenModal(false)}
+        onCreate={onCreate}
+      />
+    </>
+  );
+}
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+  const createTodoMutation = useCreateTodo();
+  const toggleTodoMutation = useToggleTodo();
+  const deleteTodoMutation = useDeleteTodo();
+
+  const handleCreateTodo = async (todoData: {
+    title: string;
+    description: string;
+  }) => {
+    try {
+      await createTodoMutation.mutateAsync(todoData);
+      setIsModalOpen(false);
+    } catch (err) {
+      console.error("Failed to create todo:", err);
+    }
+  };
+
+  const handleToggleTodo = async (id: string) => {
+    await toggleTodoMutation.mutateAsync({ id });
+  };
+
+  const handleDeleteTodo = async (id: string) => {
+    await deleteTodoMutation.mutateAsync(id);
+  };
+
+  return (
+    <div className="min-h-screen">
+      <div className="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <BoostedHeader />
+
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-12">
+              <Loader2
+                className="w-8 h-8 animate-spin"
+                style={{ color: "var(--cerulean)" }}
+              />
+            </div>
+          }
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+          <TodosSection
+            onToggle={handleToggleTodo}
+            onDelete={handleDeleteTodo}
+            onCreate={handleCreateTodo}
+            openModal={isModalOpen}
+            setOpenModal={setIsModalOpen}
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        </Suspense>
+      </div>
     </div>
   );
 }

@@ -1,36 +1,129 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PomoTodo - Focus with Pomodoro
 
-## Getting Started
+A beautiful, modern todo app with integrated Pomodoro timer, inspired by pomofocus with a sleek card-based UI like Apple Notes and Google Keep. Built with Next.js, Supabase, and Framer Motion.
 
-First, run the development server:
+## ✨ Features
+
+- 🍅 **Pomodoro Timer** - 25-minute focus sessions with automatic short and long breaks
+- ✅ **Beautiful Todo Cards** - Color-coded cards with smooth animations
+- 📊 **Progress Tracking** - Track pomodoros completed per task
+- 🎯 **Focus Mode** - Select a task to work on with the timer
+- 🔄 **Real-time Sync** - Changes sync instantly across all devices
+- 🌙 **Dark Mode** - Automatic dark mode support
+- 📱 **Responsive Design** - Works beautifully on all devices
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+ and pnpm installed
+- A Supabase account (free tier works great!)
+
+### Installation
+
+1. **Clone and install dependencies**
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Set up Supabase**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   - Go to [supabase.com](https://supabase.com) and create a new project
+   - Wait for the project to be ready
+   - Go to the SQL Editor and run the SQL from `SUPABASE_SETUP.md`
+   - Get your Project URL and anon key from Project Settings > API
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. **Configure environment variables**
 
-## Learn More
+Create a `.env.local` file in the root directory:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. **Run the development server**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm dev
+```
 
-## Deploy on Vercel
+5. **Open your browser**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Navigate to [http://localhost:3000](http://localhost:3000)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🎨 Features Explained
+
+### Pomodoro Timer
+
+- **Focus Mode**: 25 minutes of concentrated work
+- **Short Break**: 5 minutes to recharge
+- **Long Break**: 15 minutes after every 4 pomodoros
+- Auto-switches between modes
+- Beautiful progress ring animation
+- Counts completed pomodoros
+
+### Todo Cards
+
+- **Color Selection**: Choose from 8 beautiful pastel colors
+- **Pomodoro Targets**: Set how many pomodoros each task needs
+- **Progress Tracking**: Visual progress bar and percentage
+- **Drag to Reorder**: (Coming soon)
+- **Smart Animations**: Smooth transitions with Framer Motion
+
+### Active Task Selection
+
+- Click any todo card to mark it as active
+- Timer shows which task you're working on
+- Completed pomodoros automatically increment the active task's counter
+
+## 🛠️ Tech Stack
+
+- **Framework**: Next.js 15 with App Router
+- **Database**: Supabase (PostgreSQL)
+- **Styling**: Tailwind CSS 4
+- **Animations**: Framer Motion
+- **Icons**: Lucide React
+- **Language**: TypeScript
+
+## 📝 Database Schema
+
+The app uses a single `todos` table with the following structure:
+
+- `id`: UUID (primary key)
+- `title`: Text (required)
+- `description`: Text (optional)
+- `completed`: Boolean
+- `color`: Text (hex color)
+- `pomodoro_count`: Integer (completed pomodoros)
+- `pomodoro_target`: Integer (goal pomodoros)
+- `order`: Integer (for sorting)
+- `created_at`: Timestamp
+- `updated_at`: Timestamp (auto-updated)
+
+## 🔮 Future Enhancements
+
+- [ ] User authentication
+- [ ] Task categories/tags
+- [ ] Statistics and analytics
+- [ ] Daily/weekly reports
+- [ ] Sound notifications
+- [ ] Keyboard shortcuts
+- [ ] Drag and drop reordering
+- [ ] Export/import data
+- [ ] Mobile app (React Native)
+
+## 📄 License
+
+MIT License - feel free to use this project however you'd like!
+
+## 🙏 Acknowledgments
+
+- Inspired by [pomofocus.io](https://pomofocus.io)
+- UI inspiration from Apple Notes and Google Keep
+- Built with love using modern web technologies
+
+---
+
+Happy focusing! 🎯✨
