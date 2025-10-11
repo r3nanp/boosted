@@ -104,7 +104,10 @@ export const useDeleteTodo = (email: string) => {
     mutationKey: ["deleteTodo"],
     mutationFn: async (id: string) => {
       try {
-        const { error: deleteError } = await deleteTodo(supabase, id, email);
+        const { error: deleteError } = await deleteTodo(supabase, {
+          id,
+          email,
+        });
 
         if (deleteError) {
           throw deleteError;

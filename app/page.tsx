@@ -16,6 +16,8 @@ import {
 import { useUser } from "@/lib/auth-context";
 import type { Todo } from "@/lib/supabase/types";
 import { UpsertTodo } from "@/components/UpsertTodo";
+import { Bubble } from "@typebot.io/react";
+import { TYPEBOT_ID, TYPEBOT_API_HOST } from "@/lib/constants";
 
 function BoostedHeader({
   onLogout,
@@ -436,6 +438,15 @@ export default function Home() {
             onEdit={handleEditTodo}
           />
         )}
+
+        <Bubble
+          typebot={TYPEBOT_ID}
+          apiHost={TYPEBOT_API_HOST}
+          theme={{ button: { backgroundColor: "#1D1D1D" } }}
+          prefilledVariables={{
+            email: user.email,
+          }}
+        />
       </div>
     </div>
   );

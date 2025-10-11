@@ -17,6 +17,9 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.90.2
         version: 5.90.2(react@19.1.0)
+      '@typebot.io/react':
+        specifier: ^0.9.4
+        version: 0.9.4(react@19.1.0)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -451,6 +454,14 @@ packages:
     resolution: {integrity: sha512-CLABiR+h5PYfOWr/z+vWFt5VsOA2ekQeRQBFSKlcoW6Ndx/f8rfyVmq4LbgOM4GG2qtxAxjLYLOpCNTYm4uKzw==}
     peerDependencies:
       react: ^18 || ^19
+
+  '@typebot.io/js@0.9.4':
+    resolution: {integrity: sha512-gPYYo0+blZbXPdNADzWRBOFOqHwzlKA84ZYP/s3Nph9uqrMWVSgu+2eh1YaXWaBCPvhOI2DrxH7ELTaBwepccQ==}
+
+  '@typebot.io/react@0.9.4':
+    resolution: {integrity: sha512-uEH/+YxB7PCFJ9Dgg3MHwsbzjWYJxyJXg9iDntHR2IA22O5ciByHGZEOZrpTVjHgbzqAUFn5Q02o518wvI0SXQ==}
+    peerDependencies:
+      react: ^16.0.0 || ^17.0.0 || ^18.0.0
 
   '@types/node@20.19.20':
     resolution: {integrity: sha512-2Q7WS25j4pS1cS8yw3d6buNCVJukOTeQ39bAnwR6sOJbaxvyCGebzTMypDFN82CxBLnl+lSWVdCCWbRY6y9yZQ==}
@@ -1049,6 +1060,13 @@ snapshots:
   '@tanstack/react-query@5.90.2(react@19.1.0)':
     dependencies:
       '@tanstack/query-core': 5.90.2
+      react: 19.1.0
+
+  '@typebot.io/js@0.9.4': {}
+
+  '@typebot.io/react@0.9.4(react@19.1.0)':
+    dependencies:
+      '@typebot.io/js': 0.9.4
       react: 19.1.0
 
   '@types/node@20.19.20':
