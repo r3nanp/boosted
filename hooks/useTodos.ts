@@ -76,16 +76,6 @@ export const useCreateTodo = (email: string) => {
       try {
         const data = await createTodo(supabase, todo, email);
 
-        await fetch("/api/v1/webhook", {
-          method: "POST",
-          body: JSON.stringify({
-            id: data.id,
-            email,
-            title: todo.title,
-            description: todo.description ?? null,
-          }),
-        });
-
         return data;
       } catch (err) {
         console.error("Error creating todo:", err);
@@ -93,12 +83,29 @@ export const useCreateTodo = (email: string) => {
         throw err;
       }
     },
-    onSuccess: async () => {
+    onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ["todos", email] });
 
       toast.success("Todo created", {
         icon: "✅",
       });
+
+      toast.promise(
+        fetch("/api/v1/webhook", {
+          method: "POST",
+          body: JSON.stringify({
+            id: data.id,
+            email,
+            title: data.title,
+            description: data.description ?? null,
+          }),
+        }),
+        {
+          loading: "AI enhancement is in progress",
+          success: "AI enhancement is complete",
+          error: "Error enhancing todo",
+        }
+      );
     },
     onError: () => {
       toast.error("Error creating todo");

@@ -17,18 +17,22 @@ export const GET = async (
   { params }: { params: Promise<{ id: string }> }
 ) => {
   const { id } = await params;
-  const body = schema.safeParse(await req.json());
+  const url = new URL(req.url);
+  const spEmail = url.searchParams.get("email");
 
-  if (!body.success) {
+  const parsedBody = schema.safeParse({ email: spEmail });
+
+  if (!parsedBody.success) {
     return new Response(
-      JSON.stringify({ ok: false, error: body.error.message }),
+      JSON.stringify({ ok: false, error: parsedBody.error.message }),
       {
         status: 400,
         headers: CORS_HEADERS,
       }
     );
   }
-  const { email } = body.data;
+
+  const { email } = parsedBody.data;
 
   try {
     const supabase = await createClient();
