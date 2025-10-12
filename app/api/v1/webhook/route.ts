@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 
 const schema = z.object({
-  id: z.uuid(),
+  id: z.uuid().nullish(),
   email: z.email(),
   title: z.string(),
   description: z.string().nullish(),
@@ -14,6 +14,20 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
+};
+
+export const OPTIONS = async () => {
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: CORS_HEADERS,
+  });
+};
+
+export const HEAD = async () => {
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: CORS_HEADERS,
+  });
 };
 
 export const POST = async (req: Request) => {
@@ -49,21 +63,48 @@ export const POST = async (req: Request) => {
     );
   }
 
-  await fetch(N8N_WEBHOOK_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      todo_id: id,
-      email: user.email,
-      todo_title: title,
-      todo_description: description,
-    }),
-  });
+  try {
+    const n8nResponse = await fetch(N8N_WEBHOOK_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        todo_id: id ?? null,
+        email: user.email,
+        todo_title: title,
+        todo_description: description,
+      }),
+    });
 
-  return new Response(JSON.stringify({ ok: true }), {
-    status: 200,
-    headers: CORS_HEADERS,
-  });
+    if (!n8nResponse.ok) {
+      throw new Error("N8N webhook failed");
+    }
+
+    const n8nData = await n8nResponse.json();
+
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        enhanced_title: n8nData.enhanced_title || title,
+        enhanced_description: n8nData.enhanced_description || description,
+      }),
+      {
+        status: 200,
+        headers: CORS_HEADERS,
+      }
+    );
+  } catch (error) {
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        enhanced_title: title,
+        enhanced_description: description,
+      }),
+      {
+        status: 200,
+        headers: CORS_HEADERS,
+      }
+    );
+  }
 };

@@ -12,6 +12,20 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
+export const OPTIONS = async () => {
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: CORS_HEADERS,
+  });
+};
+
+export const HEAD = async () => {
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: CORS_HEADERS,
+  });
+};
+
 export const GET = async (
   req: Request,
   { params }: { params: Promise<{ id: string }> }
