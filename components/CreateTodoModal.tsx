@@ -11,7 +11,7 @@ interface TodoModalProps {
   isEdit?: boolean;
 }
 
-export default function TodoModal({
+export function TodoModal({
   isOpen,
   isEdit,
   onClose,

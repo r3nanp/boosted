@@ -4,8 +4,8 @@ import { useState, Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Loader2, AlertCircle, LogOut } from "lucide-react";
-import TodoCard from "@/components/TodoCard";
-import CreateTodoModal from "@/components/CreateTodoModal";
+import { TodoCard } from "@/components/TodoCard";
+import { TodoModal } from "@/components/CreateTodoModal";
 import {
   useCreateTodo,
   useDeleteTodo,
@@ -88,14 +88,14 @@ function TodosSection({
   const completedTodos = todos.filter((t) => t.completed_at !== null);
 
   const handleEnhanceWithAI = async (
-    todo: Pick<Todo, "title" | "description">,
+    todo: Pick<Todo, "title" | "description"> & { id: string | null },
     setTitle: (v: string) => void,
     setDescription: (v: string) => void
   ) => {
     const response = await fetch("/api/v1/webhook", {
       method: "POST",
       body: JSON.stringify({
-        id: null,
+        id: todo.id ?? null,
         email,
         type: "enhance",
         title: todo.title,
@@ -141,12 +141,7 @@ function TodosSection({
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-3 p-4 rounded-2xl border"
-            style={{
-              backgroundColor: "rgba(255, 100, 100, 0.1)",
-              borderColor: "rgba(255, 100, 100, 0.3)",
-              color: "var(--text-primary)",
-            }}
+            className="flex items-center gap-3 p-4 rounded-2xl border bg-[rgba(255, 100, 100, 0.1)] border-[rgba(255, 100, 100, 0.3)] color-[var(--text-primary)]"
           >
             <AlertCircle className="w-5 h-5 flex-shrink-0" />
             <div>
@@ -170,8 +165,7 @@ function TodosSection({
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="text-center py-12 px-6 rounded-2xl shadow-md"
-            style={{ backgroundColor: "var(--dark-slate-gray)" }}
+            className="text-center py-12 px-6 rounded-2xl shadow-md bg-[var(--dark-slate-gray)]"
           >
             <div className="text-6xl mb-4">📝</div>
             <h3
@@ -236,7 +230,7 @@ function TodosSection({
       </div>
 
       {openModal ? (
-        <CreateTodoModal isOpen={openModal} onClose={() => setOpenModal(false)}>
+        <TodoModal isOpen={openModal} onClose={() => setOpenModal(false)}>
           <UpsertTodo
             todo={null}
             onSubmit={({ title, description }) => {
@@ -246,108 +240,9 @@ function TodosSection({
             onEnhanceWithAI={handleEnhanceWithAI}
             onClose={() => setOpenModal(false)}
           />
-        </CreateTodoModal>
+        </TodoModal>
       ) : null}
     </>
-  );
-}
-
-function EditTodoModal({
-  todo,
-  isOpen,
-  onClose,
-  onEdit,
-}: {
-  todo: Todo | null;
-  isOpen: boolean;
-  onClose: () => void;
-  onEdit: (update: {
-    id: string;
-    title: string;
-    description: string;
-  }) => Promise<void>;
-}) {
-  const [title, setTitle] = useState(todo?.title ?? "");
-  const [description, setDescription] = useState(todo?.description ?? "");
-
-  useEffect(() => {
-    if (todo) {
-      setTitle(todo.title ?? "");
-      setDescription(todo.description ?? "");
-    }
-  }, [todo, isOpen]);
-
-  if (!todo) return null;
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) return;
-
-    onEdit({
-      id: todo.id,
-      title: title.trim(),
-      description: description.trim(),
-    });
-  };
-
-  return (
-    <CreateTodoModal isOpen={isOpen} onClose={onClose} isEdit>
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div>
-          <label
-            className="block text-sm font-medium mb-2"
-            style={{ color: "var(--text-primary)" }}
-          >
-            Title *
-          </label>
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Edit title"
-            className="w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent hover:border-[rgba(255, 255, 255, 0.2)]"
-            style={{
-              backgroundColor: "var(--gunmetal)",
-              borderColor: "var(--cerulean)",
-              color: "var(--text-primary)",
-            }}
-            required
-          />
-        </div>
-
-        <div>
-          <label
-            className="block text-sm font-medium mb-2"
-            style={{ color: "var(--text-primary)" }}
-          >
-            Description
-          </label>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Edit description..."
-            rows={3}
-            className="w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent resize-none hover:border-[rgba(255, 255, 255, 0.2)] focus:border-[rgba(255, 255, 255, 0.2)] bg-[var(--gunmetal)] color-[var(--text-primary)]"
-          />
-        </div>
-
-        <div className="flex gap-3 pt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 px-6 py-3 rounded-xl font-medium transition-colors hover:bg-[rgba(255, 255, 255, 0.1)] color-[var(--text-primary)] bg-[var(--gunmetal)]"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="flex-1 px-6 py-3 rounded-xl font-medium transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 hover:bg-[#3a8db5] bg-[var(--cerulean)] color-[var(--text-primary)]"
-          >
-            Save Changes
-          </button>
-        </div>
-      </form>
-    </CreateTodoModal>
   );
 }
 
@@ -393,10 +288,10 @@ export default function Home() {
     title,
     description,
   }: {
-    id: string;
-    title: string;
-    description: string;
-  }) => {
+    id: string | null;
+  } & Pick<Todo, "title" | "description">) => {
+    if (!id) return;
+
     try {
       await updateTodoMutation.mutateAsync({
         id,
@@ -406,6 +301,30 @@ export default function Home() {
       setEditTodo(null);
     } catch (err) {
       console.error("Failed to edit todo:", err);
+    }
+  };
+
+  const handleEnhanceWithAI = async (
+    todo: Pick<Todo, "title" | "description"> & { id: string | null },
+    setTitle: (v: string) => void,
+    setDescription: (v: string) => void
+  ) => {
+    const response = await fetch("/api/v1/webhook", {
+      method: "POST",
+      body: JSON.stringify({
+        id: todo.id ?? null,
+        email: user?.email ?? "",
+        type: "enhance",
+        title: todo.title,
+        description: todo.description,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (data.ok) {
+      setTitle(data.title);
+      setDescription(data.description);
     }
   };
 
@@ -467,12 +386,14 @@ export default function Home() {
         </Suspense>
 
         {isEditModalOpen && editTodo && (
-          <EditTodoModal
-            todo={editTodo}
-            isOpen={isEditModalOpen}
-            onClose={handleEditModalClose}
-            onEdit={handleEditTodo}
-          />
+          <TodoModal isOpen={isEditModalOpen} onClose={handleEditModalClose}>
+            <UpsertTodo
+              todo={editTodo}
+              onSubmit={handleEditTodo}
+              onClose={handleEditModalClose}
+              onEnhanceWithAI={handleEnhanceWithAI}
+            />
+          </TodoModal>
         )}
 
         <Bubble

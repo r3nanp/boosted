@@ -5,7 +5,7 @@ import { Check, Trash2 } from "lucide-react";
 import type { Todo } from "@/lib/supabase/types";
 import { cn } from "@/lib/cn";
 
-export default function TodoCard({
+export function TodoCard({
   todo,
   onToggle,
   onDelete,
