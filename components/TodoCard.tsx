@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/a11y/useSemanticElements: <fix> */
 "use client";
 
 import { motion } from "framer-motion";
@@ -30,6 +31,13 @@ export function TodoCard({
     >
       <div
         onClick={onEdit}
+        role="button"
+        tabIndex={0}
+        onKeyUp={(e) => {
+          if (e.key === "Enter") {
+            onEdit?.();
+          }
+        }}
         className="rounded-2xl p-5 shadow-md hover:shadow-xl transition-all duration-200 bg-[var(--dark-slate-gray)] border border-[rgba(41,120,160,0.3)] cursor-pointer"
       >
         <div className="flex items-start justify-between gap-3">
@@ -37,7 +45,7 @@ export function TodoCard({
             <h3
               className={cn(
                 "text-lg font-semibold break-words color-[var(--text-primary)]",
-                isCompleted ? "line-through opacity-60" : ""
+                isCompleted ? "line-through opacity-60" : "",
               )}
             >
               {todo.title}
@@ -55,6 +63,7 @@ export function TodoCard({
                 e.stopPropagation();
                 onToggle(todo.id);
               }}
+              type="button"
               className="p-1.5 rounded-lg shadow-sm transition-colors bg-[var(--cerulean)] hover:bg-[#3a8db5]"
               title={isCompleted ? "Mark as incomplete" : "Mark as complete"}
             >
@@ -65,6 +74,7 @@ export function TodoCard({
                 e.stopPropagation();
                 onDelete(todo.id);
               }}
+              type="button"
               className="p-1.5 rounded-lg shadow-sm transition-colors bg-[rgba(255,100,100,0.8)] hover:bg-[rgba(255,100,100,1)]"
               title="Delete todo"
             >

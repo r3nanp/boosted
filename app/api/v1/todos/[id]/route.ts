@@ -28,7 +28,7 @@ export const HEAD = async () => {
 
 export const GET = async (
   req: Request,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) => {
   const { id } = await params;
   const url = new URL(req.url);
@@ -42,7 +42,7 @@ export const GET = async (
       {
         status: 400,
         headers: CORS_HEADERS,
-      }
+      },
     );
   }
 
@@ -63,7 +63,7 @@ export const GET = async (
         {
           status: 500,
           headers: CORS_HEADERS,
-        }
+        },
       );
     }
 
@@ -94,7 +94,7 @@ export const GET = async (
       {
         status: 500,
         headers: CORS_HEADERS,
-      }
+      },
     );
   }
 };

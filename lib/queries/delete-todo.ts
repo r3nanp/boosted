@@ -8,7 +8,7 @@ export async function deleteTodo(
   }: {
     id: string;
     email: string;
-  }
+  },
 ) {
   const { data: user, error: userError } = await client
     .from("users")
@@ -26,7 +26,7 @@ export async function deleteTodo(
     .eq("id", id)
     .eq("user_id", user.id)
     .select(
-      "id, title, description, completed_at, created_at, updated_at, order"
+      "id, title, description, completed_at, created_at, updated_at, order",
     )
     .single();
 

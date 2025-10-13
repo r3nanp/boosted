@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import type { Todo } from "@/lib/supabase/types";
 import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
+
+import type { Todo } from "@/lib/supabase/types";
 
 type TodoWithId = Pick<Todo, "title" | "description"> & { id: string | null };
 
@@ -17,7 +18,7 @@ export const UpsertTodo = ({
   onEnhanceWithAI?: (
     todo: TodoWithId,
     setTitle: (v: string) => void,
-    setDescription: (v: string) => void
+    setDescription: (v: string) => void,
   ) => Promise<void>;
 }) => {
   const [title, setTitle] = useState(todo?.title ?? "");
@@ -34,13 +35,13 @@ export const UpsertTodo = ({
         onEnhanceWithAI(
           { id: todo?.id ?? null, title, description },
           (newTitle: string) => setTitle(newTitle),
-          (newDesc: string) => setDescription(newDesc)
+          (newDesc: string) => setDescription(newDesc),
         ),
         {
           loading: "Enhancing todo with AI...",
           success: "Todo enhanced with AI",
           error: "Error enhancing todo with AI",
-        }
+        },
       );
     } catch (err) {
       console.error("Error enhancing todo with AI:", err);
@@ -71,8 +72,8 @@ export const UpsertTodo = ({
     >
       <div>
         <label
-          className="block text-sm font-medium mb-2"
-          style={{ color: "var(--text-primary)" }}
+          htmlFor="title"
+          className="block text-sm font-medium mb-2 color-[var(--text-primary)]"
         >
           Title *
         </label>
@@ -81,21 +82,15 @@ export const UpsertTodo = ({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="What do you need to do?"
-          className="w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent hover:border-[rgba(255, 255, 255, 0.2)]"
-          style={{
-            backgroundColor: "var(--gunmetal)",
-            borderColor: "var(--cerulean)",
-            color: "var(--text-primary)",
-          }}
-          autoFocus
+          className="w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent hover:border-[rgba(255, 255, 255, 0.2)] color-[var(--text-primary)] bg-[var(--gunmetal)] border-[var(--cerulean)]"
           required
         />
       </div>
 
       <div>
         <label
-          className="block text-sm font-medium mb-2"
-          style={{ color: "var(--text-primary)" }}
+          htmlFor="description"
+          className="block text-sm font-medium mb-2 color-[var(--text-primary)]"
         >
           Description
         </label>
@@ -105,6 +100,7 @@ export const UpsertTodo = ({
           placeholder="Add details..."
           rows={3}
           className="w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent hover:border-[rgba(255, 255, 255, 0.2)] focus:border-[rgba(255, 255, 255, 0.2)] bg-[var(--gunmetal)] color-[var(--text-primary)] resize-y"
+          required
         />
       </div>
 

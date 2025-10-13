@@ -31,7 +31,7 @@ export function TodoModal({
     return () => {
       abort.abort();
     };
-  }, []);
+  }, [onClose]);
 
   return (
     <AnimatePresence>
@@ -59,8 +59,8 @@ export function TodoModal({
                 </h2>
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-xl transition-colors hover:bg-[rgba(255, 255, 255, 0.1)]"
-                  style={{ color: "var(--text-primary)" }}
+                  className="p-2 rounded-xl transition-colors hover:bg-[rgba(255, 255, 255, 0.1)] color-[var(--text-primary)]"
+                  type="button"
                 >
                   <X className="w-5 h-5" />
                 </button>

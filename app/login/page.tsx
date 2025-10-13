@@ -100,7 +100,6 @@ export default function LoginPage() {
                   placeholder="you@example.com"
                   className="w-full pl-12 pr-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent transition-all color-[var(--text-primary)] bg-[var(--gunmetal)] border-[var(--cerulean)]"
                   disabled={isLoading}
-                  autoFocus
                 />
               </div>
             </div>
@@ -124,7 +123,7 @@ export default function LoginPage() {
                 "w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed",
                 isLoading
                   ? "bg-[var(--dark-slate-gray)]"
-                  : "bg-gradient-to-r from-[var(--cerulean)] to-[var(--dark-slate-gray)]"
+                  : "bg-gradient-to-r from-[var(--cerulean)] to-[var(--dark-slate-gray)]",
               )}
             >
               {isLoading ? (

@@ -52,7 +52,7 @@ export const GET = async (req: Request) => {
           "Access-Control-Allow-Headers": "Content-Type",
         },
         status: 422,
-      }
+      },
     );
   }
 
@@ -65,7 +65,7 @@ export const GET = async (req: Request) => {
         ok: false,
         error: "Email is required",
       }),
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -95,7 +95,7 @@ export const GET = async (req: Request) => {
           "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type",
         },
-      }
+      },
     );
   }
 };
@@ -127,7 +127,7 @@ export const POST = async (req: Request) => {
           "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type",
         },
-      }
+      },
     );
   }
 
@@ -148,7 +148,7 @@ export const POST = async (req: Request) => {
           "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type",
         },
-      }
+      },
     );
   } catch (error) {
     return new Response(
@@ -164,7 +164,7 @@ export const POST = async (req: Request) => {
           "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type",
         },
-      }
+      },
     );
   }
 };
@@ -194,7 +194,7 @@ export const PUT = async (req: Request) => {
           "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type",
         },
-      }
+      },
     );
   }
 
@@ -230,7 +230,7 @@ export const PUT = async (req: Request) => {
           "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type",
         },
-      }
+      },
     );
   }
 };

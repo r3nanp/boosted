@@ -1,11 +1,13 @@
 "use client";
 
+import { Bubble } from "@typebot.io/react";
 import { useState, Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Loader2, AlertCircle, LogOut } from "lucide-react";
+
 import { TodoCard } from "@/components/TodoCard";
-import { TodoModal } from "@/components/CreateTodoModal";
+import { TodoModal } from "@/components/TodoModal";
 import {
   useCreateTodo,
   useDeleteTodo,
@@ -16,7 +18,6 @@ import {
 import { useUser } from "@/lib/auth-context";
 import type { Todo } from "@/lib/supabase/types";
 import { UpsertTodo } from "@/components/UpsertTodo";
-import { Bubble } from "@typebot.io/react";
 import { TYPEBOT_ID, TYPEBOT_API_HOST } from "@/lib/constants";
 
 function BoostedHeader({
@@ -86,7 +87,7 @@ function TodosSection({
   const handleEnhanceWithAI = async (
     todo: Pick<Todo, "title" | "description"> & { id: string | null },
     setTitle: (v: string) => void,
-    setDescription: (v: string) => void
+    setDescription: (v: string) => void,
   ) => {
     const response = await fetch("/api/v1/webhook", {
       method: "POST",
@@ -139,8 +140,8 @@ function TodosSection({
                 {typeof error === "string"
                   ? error
                   : error instanceof Error
-                  ? error.message
-                  : "Unknown error"}
+                    ? error.message
+                    : "Unknown error"}
               </p>
               <p className="text-sm mt-2 opacity-75">
                 Make sure you've set up Supabase correctly. Check
@@ -240,7 +241,7 @@ export default function Home() {
   const updateTodoMutation = useUpdateTodo(user?.email || "");
 
   const handleCreateTodo = async (
-    todoData: Pick<Todo, "title" | "description">
+    todoData: Pick<Todo, "title" | "description">,
   ) => {
     try {
       await createTodoMutation.mutateAsync(todoData);
@@ -287,7 +288,7 @@ export default function Home() {
   const handleEnhanceWithAI = async (
     todo: Pick<Todo, "title" | "description"> & { id: string | null },
     setTitle: (v: string) => void,
-    setDescription: (v: string) => void
+    setDescription: (v: string) => void,
   ) => {
     const response = await fetch("/api/v1/webhook", {
       method: "POST",

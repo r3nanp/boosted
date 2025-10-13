@@ -2,7 +2,7 @@ import { TypedSupabaseClient } from "../supabase/types";
 
 export async function getOrCreateUser(
   client: TypedSupabaseClient,
-  email: string
+  email: string,
 ) {
   const { data: existingUser, error: findError } = await client
     .from("users")

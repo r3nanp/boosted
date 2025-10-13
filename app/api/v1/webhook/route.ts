@@ -42,7 +42,7 @@ export const POST = async (req: Request) => {
   if (!parsedResult.success) {
     return new Response(
       JSON.stringify({ ok: false, error: parsedResult.error.message }),
-      { status: 400, headers: CORS_HEADERS }
+      { status: 400, headers: CORS_HEADERS },
     );
   }
 
@@ -60,7 +60,7 @@ export const POST = async (req: Request) => {
       {
         status: 500,
         headers: CORS_HEADERS,
-      }
+      },
     );
   }
 
@@ -94,7 +94,7 @@ export const POST = async (req: Request) => {
       {
         status: 200,
         headers: CORS_HEADERS,
-      }
+      },
     );
   } catch (error) {
     return new Response(
@@ -106,7 +106,7 @@ export const POST = async (req: Request) => {
       {
         status: 200,
         headers: CORS_HEADERS,
-      }
+      },
     );
   }
 };

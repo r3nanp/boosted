@@ -14,7 +14,7 @@ export async function getTodos(client: TypedSupabaseClient, email: string) {
   const { data, error } = await client
     .from("todos")
     .select(
-      "id, title, description, completed_at, created_at, updated_at, order"
+      "id, title, description, completed_at, created_at, updated_at, order",
     )
     .eq("user_id", user.id)
     .order("order", { ascending: true })

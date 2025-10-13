@@ -10,7 +10,7 @@ export async function updateTodo(
     id: string;
     updates: Partial<Todo>;
     email: string;
-  }
+  },
 ) {
   const { data, error } = await client
     .from("users")
@@ -28,7 +28,7 @@ export async function updateTodo(
     .eq("id", id)
     .eq("user_id", data.id)
     .select(
-      "id, title, description, completed_at, created_at, updated_at, order"
+      "id, title, description, completed_at, created_at, updated_at, order",
     )
     .single();
 

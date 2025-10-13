@@ -47,7 +47,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       }
       setIsLoading(false);
     },
-    [supabase]
+    [supabase],
   );
 
   useEffect(() => {
