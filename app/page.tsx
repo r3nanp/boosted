@@ -37,24 +37,20 @@ function BoostedHeader({
           <h1 className="text-4xl sm:text-5xl font-semibold mb-2 color-[var(--text-primary)]">
             Boosted
           </h1>
-          <p style={{ color: "var(--text-muted)" }}>
+          <p className="color-[var(--text-muted)]">
             Boosted is a simple todo app with AI-powered tasks to help you stay
             focused and productive
           </p>
-          <p className="text-sm mt-2" style={{ color: "var(--text-muted)" }}>
+          <p className="text-sm mt-2 color-[var(--text-muted)]">
             Signed in as:{" "}
-            <span style={{ color: "var(--cerulean)" }}>{userEmail}</span>
+            <span className="color-[var(--cerulean)]">{userEmail}</span>
           </p>
         </div>
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={onLogout}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all"
-          style={{
-            backgroundColor: "var(--gunmetal)",
-            color: "var(--text-primary)",
-          }}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all color-[var(--text-primary)] bg-[var(--gunmetal)]"
           title="Sign out"
         >
           <LogOut className="w-4 h-4" />
@@ -118,11 +114,7 @@ function TodosSection({
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => setOpenModal(true)}
-          className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all color-[var(--text-primary)]"
-          style={{
-            background:
-              "linear-gradient(135deg, var(--cerulean) 0%, var(--dark-slate-gray) 100%)",
-          }}
+          className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all color-[var(--text-primary)] bg-gradient-to-r from-[var(--cerulean)] to-[var(--dark-slate-gray)]"
         >
           <Plus className="w-5 h-5" />
           Create New Task
@@ -130,10 +122,7 @@ function TodosSection({
 
         {isLoading && (
           <div className="flex items-center justify-center py-12">
-            <Loader2
-              className="w-8 h-8 animate-spin"
-              style={{ color: "var(--cerulean)" }}
-            />
+            <Loader2 className="w-8 h-8 animate-spin color-[var(--cerulean)]" />
           </div>
         )}
 
@@ -168,13 +157,10 @@ function TodosSection({
             className="text-center py-12 px-6 rounded-2xl shadow-md bg-[var(--dark-slate-gray)]"
           >
             <div className="text-6xl mb-4">📝</div>
-            <h3
-              className="text-xl font-semibold mb-2"
-              style={{ color: "var(--text-primary)" }}
-            >
+            <h3 className="text-xl font-semibold mb-2 color-[var(--text-primary)]">
               No tasks yet
             </h3>
-            <p className="mb-6" style={{ color: "var(--text-muted)" }}>
+            <p className="mb-6 color-[var(--text-muted)]">
               Create your first task and start being productive!
             </p>
           </motion.div>
@@ -182,10 +168,7 @@ function TodosSection({
 
         {!isLoading && activeTodos.length > 0 && (
           <div className="space-y-4">
-            <h2
-              className="text-xl font-semibold px-2"
-              style={{ color: "var(--text-primary)" }}
-            >
+            <h2 className="text-xl font-semibold px-2 color-[var(--text-primary)]">
               Active Tasks ({activeTodos.length})
             </h2>
             <div className="grid gap-4">
@@ -206,10 +189,7 @@ function TodosSection({
 
         {!isLoading && completedTodos.length > 0 && (
           <div className="space-y-4">
-            <h2
-              className="text-xl font-semibold px-2"
-              style={{ color: "var(--text-primary)" }}
-            >
+            <h2 className="text-xl font-semibold px-2 color-[var(--text-primary)]">
               Completed ({completedTodos.length})
             </h2>
             <div className="grid gap-4">
@@ -338,9 +318,6 @@ export default function Home() {
     window.localStorage.removeItem("boosted_user");
   };
 
-  // We want to persist login, so rely on the `authLoading` state to ensure the app waits until
-  // user context is loaded from localStorage or backend before redirecting to "/login".
-  // Only redirect if we're done loading and no user is found. Don't hide content while loading.
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login");
@@ -367,10 +344,7 @@ export default function Home() {
         <Suspense
           fallback={
             <div className="flex items-center justify-center py-12">
-              <Loader2
-                className="w-8 h-8 animate-spin"
-                style={{ color: "var(--cerulean)" }}
-              />
+              <Loader2 className="w-8 h-8 animate-spin color-[var(--cerulean)]" />
             </div>
           }
         >

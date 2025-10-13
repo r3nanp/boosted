@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Mail, Loader2, ArrowRight } from "lucide-react";
 import { useUser } from "@/lib/auth-context";
+import { cn } from "@/lib/cn";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -62,10 +63,7 @@ export default function LoginPage() {
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md"
       >
-        <div
-          className="rounded-3xl shadow-2xl p-8 sm:p-10"
-          style={{ backgroundColor: "var(--dark-slate-gray)" }}
-        >
+        <div className="rounded-3xl shadow-2xl p-8 sm:p-10 bg-[var(--dark-slate-gray)]">
           <div className="text-center mb-8">
             <motion.div
               initial={{ scale: 0.8 }}
@@ -74,13 +72,10 @@ export default function LoginPage() {
             >
               🚀
             </motion.div>
-            <h1
-              className="text-3xl sm:text-4xl font-bold mb-2"
-              style={{ color: "var(--text-primary)" }}
-            >
+            <h1 className="text-3xl sm:text-4xl font-bold mb-2 color-[var(--text-primary)]">
               Welcome to Boosted
             </h1>
-            <p style={{ color: "var(--text-muted)" }}>
+            <p className="color-[var(--text-muted)]">
               Enter your email to access your todo list
             </p>
           </div>
@@ -89,16 +84,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium mb-2"
-                style={{ color: "var(--text-primary)" }}
+                className="block text-sm font-medium mb-2 color-[var(--text-primary)]"
               >
                 Email Address
               </label>
               <div className="relative">
-                <div
-                  className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
-                  style={{ color: "var(--text-muted)" }}
-                >
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none color-[var(--text-muted)]">
                   <Mail className="w-5 h-5" />
                 </div>
                 <input
@@ -107,12 +98,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full pl-12 pr-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent transition-all"
-                  style={{
-                    backgroundColor: "var(--gunmetal)",
-                    borderColor: "var(--cerulean)",
-                    color: "var(--text-primary)",
-                  }}
+                  className="w-full pl-12 pr-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent transition-all color-[var(--text-primary)] bg-[var(--gunmetal)] border-[var(--cerulean)]"
                   disabled={isLoading}
                   autoFocus
                 />
@@ -123,11 +109,7 @@ export default function LoginPage() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 rounded-xl"
-                style={{
-                  backgroundColor: "rgba(255, 100, 100, 0.1)",
-                  color: "#ff6b6b",
-                }}
+                className="p-4 rounded-xl color-[#ff6b6b] bg-[rgba(255, 100, 100, 0.1)]"
               >
                 <p className="text-sm">{error}</p>
               </motion.div>
@@ -138,13 +120,12 @@ export default function LoginPage() {
               whileHover={{ scale: isLoading ? 1 : 1.02 }}
               whileTap={{ scale: isLoading ? 1 : 0.98 }}
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{
-                background: isLoading
-                  ? "var(--dark-slate-gray)"
-                  : "linear-gradient(135deg, var(--cerulean) 0%, var(--dark-slate-gray) 100%)",
-                color: "var(--text-primary)",
-              }}
+              className={cn(
+                "w-full flex items-center justify-center gap-3 px-6 py-4 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed",
+                isLoading
+                  ? "bg-[var(--dark-slate-gray)]"
+                  : "bg-gradient-to-r from-[var(--cerulean)] to-[var(--dark-slate-gray)]"
+              )}
             >
               {isLoading ? (
                 <>
@@ -160,10 +141,7 @@ export default function LoginPage() {
             </motion.button>
           </form>
 
-          <p
-            className="text-sm text-center mt-6"
-            style={{ color: "var(--text-muted)" }}
-          >
+          <p className="text-sm text-center mt-6 color-[var(--text-muted)]">
             No password needed - just enter your email to get started
           </p>
         </div>
