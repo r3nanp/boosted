@@ -25,23 +25,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Omit<User, "id"> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    const local = localStorage.getItem("boosted_user");
-    if (local) {
-      try {
-        const parsed = JSON.parse(local);
-        setUser(parsed);
-      } catch {
-        setUser(null);
-      }
-    }
-  }, []);
-
   const setUserInfo = useCallback(
     async (email: string) => {
       setIsLoading(true);
       try {
         const { data, error } = await getOrCreateUser(supabase, email);
+
         if (data && !error) {
           setUser({
             email: data.email,
@@ -60,6 +49,23 @@ export function UserProvider({ children }: { children: ReactNode }) {
     },
     [supabase]
   );
+
+  useEffect(() => {
+    const local = localStorage.getItem("boosted_user");
+
+    if (local) {
+      try {
+        const parsed = JSON.parse(local);
+        setUser((state) => ({
+          ...state,
+          email: parsed.email,
+          created_at: parsed.created_at,
+        }));
+      } catch {
+        setUser(null);
+      }
+    }
+  }, []);
 
   return (
     <UserContext.Provider value={{ user, setUserInfo, isLoading }}>

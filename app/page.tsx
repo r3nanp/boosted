@@ -334,21 +334,10 @@ export default function Home() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editTodo, setEditTodo] = useState<Todo | null>(null);
 
-  // All hooks must be called before any early returns
   const createTodoMutation = useCreateTodo(user?.email || "");
   const toggleTodoMutation = useToggleTodo(user?.email || "");
   const deleteTodoMutation = useDeleteTodo(user?.email || "");
   const updateTodoMutation = useUpdateTodo(user?.email || "");
-
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login");
-    }
-  }, [user, authLoading, router]);
-
-  if (!user) {
-    return null;
-  }
 
   const handleCreateTodo = async (
     todoData: Pick<Todo, "title" | "description">
@@ -404,6 +393,27 @@ export default function Home() {
     router.push("/login");
     window.localStorage.removeItem("boosted_user");
   };
+
+  // We want to persist login, so rely on the `authLoading` state to ensure the app waits until
+  // user context is loaded from localStorage or backend before redirecting to "/login".
+  // Only redirect if we're done loading and no user is found. Don't hide content while loading.
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login");
+    }
+  }, [authLoading, user, router]);
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin" aria-label="Loading..." />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen">
