@@ -87,6 +87,30 @@ function TodosSection({
   const activeTodos = todos.filter((t) => t.completed_at === null);
   const completedTodos = todos.filter((t) => t.completed_at !== null);
 
+  const handleEnhanceWithAI = async (
+    todo: Pick<Todo, "title" | "description">,
+    setTitle: (v: string) => void,
+    setDescription: (v: string) => void
+  ) => {
+    const response = await fetch("/api/v1/webhook", {
+      method: "POST",
+      body: JSON.stringify({
+        id: null,
+        email,
+        type: "enhance",
+        title: todo.title,
+        description: todo.description,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (data.ok) {
+      setTitle(data.title);
+      setDescription(data.description);
+    }
+  };
+
   return (
     <>
       <div className="space-y-6">
@@ -219,6 +243,7 @@ function TodosSection({
               onCreate({ title, description });
               setOpenModal(false);
             }}
+            onEnhanceWithAI={handleEnhanceWithAI}
             onClose={() => setOpenModal(false)}
           />
         </CreateTodoModal>

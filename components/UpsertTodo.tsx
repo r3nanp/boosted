@@ -1,18 +1,40 @@
 import { useState } from "react";
 import type { Todo } from "@/lib/supabase/types";
 import TextArea from "react-expanding-textarea";
+import { Sparkles } from "lucide-react";
 
 export const UpsertTodo = ({
   onSubmit,
   onClose,
   todo,
+  onEnhanceWithAI,
 }: {
   onSubmit: (todo: Pick<Todo, "title" | "description">) => void;
   onClose: () => void;
   todo: Todo | null;
+  onEnhanceWithAI?: (
+    todo: Pick<Todo, "title" | "description">,
+    setTitle: (v: string) => void,
+    setDescription: (v: string) => void
+  ) => void;
 }) => {
   const [title, setTitle] = useState(todo?.title ?? "");
   const [description, setDescription] = useState(todo?.description ?? "");
+  const [isEnhancing, setIsEnhancing] = useState(false);
+
+  const handleEnhanceWithAI = async () => {
+    if (!onEnhanceWithAI) return;
+    setIsEnhancing(true);
+    try {
+      await onEnhanceWithAI(
+        { title, description },
+        (newTitle: string) => setTitle(newTitle),
+        (newDesc: string) => setDescription(newDesc)
+      );
+    } finally {
+      setIsEnhancing(false);
+    }
+  };
 
   return (
     <form
@@ -22,7 +44,6 @@ export const UpsertTodo = ({
           title,
           description,
         });
-
         onClose();
       }}
       className="space-y-5"
@@ -57,12 +78,12 @@ export const UpsertTodo = ({
         >
           Description
         </label>
-        <TextArea
+        <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Add details..."
           rows={3}
-          className="w-full px-4 py-3 h-full rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent hover:border-[rgba(255, 255, 255, 0.2)] focus:border-[rgba(255, 255, 255, 0.2)] bg-[var(--gunmetal)] color-[var(--text-primary)]"
+          className="w-full px-4 py-3 rounded-xl border focus:outline-none focus:ring-2 focus:border-transparent hover:border-[rgba(255, 255, 255, 0.2)] focus:border-[rgba(255, 255, 255, 0.2)] bg-[var(--gunmetal)] color-[var(--text-primary)]"
         />
       </div>
 
@@ -73,6 +94,25 @@ export const UpsertTodo = ({
           className="flex-1 px-6 py-3 rounded-xl font-medium transition-colors hover:bg-[rgba(255, 255, 255, 0.1)] color-[var(--text-primary)] bg-[var(--gunmetal)]"
         >
           Cancel
+        </button>
+        <button
+          type="button"
+          tabIndex={0}
+          aria-label="Enhance with AI"
+          disabled={isEnhancing || !title}
+          onClick={handleEnhanceWithAI}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              handleEnhanceWithAI();
+            }
+          }}
+          className="flex-1 px-6 py-3 rounded-xl font-medium flex items-center justify-center gap-2 transition-all shadow-lg hover:shadow-xl hover:bg-[#38bdf8] bg-[var(--cerulean)] color-[var(--text-primary)] disabled:opacity-60"
+        >
+          <Sparkles
+            className="w-5 h-5 color-[var(--text-primary)]"
+            aria-hidden="true"
+          />
+          {isEnhancing ? "Enhancing..." : "Enhance with AI"}
         </button>
         <button
           type="submit"

@@ -5,7 +5,8 @@ import { z } from "zod";
 const schema = z.object({
   id: z.uuid().nullish(),
   email: z.email(),
-  title: z.string(),
+  type: z.enum(["enhance"]).nullish(),
+  title: z.string().nullish(),
   description: z.string().nullish(),
 });
 
@@ -45,7 +46,7 @@ export const POST = async (req: Request) => {
     );
   }
 
-  const { id, email, title, description } = parsedResult.data;
+  const { id, email, title, description, type } = parsedResult.data;
 
   const { data: user, error: userError } = await supabase
     .from("users")
@@ -71,6 +72,7 @@ export const POST = async (req: Request) => {
       },
       body: JSON.stringify({
         todo_id: id ?? null,
+        type,
         email: user.email,
         todo_title: title,
         todo_description: description,
@@ -86,8 +88,8 @@ export const POST = async (req: Request) => {
     return new Response(
       JSON.stringify({
         ok: true,
-        enhanced_title: n8nData.enhanced_title || title,
-        enhanced_description: n8nData.enhanced_description || description,
+        title: n8nData.title || title,
+        description: n8nData.description || description,
       }),
       {
         status: 200,

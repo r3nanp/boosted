@@ -83,29 +83,12 @@ export const useCreateTodo = (email: string) => {
         throw err;
       }
     },
-    onSuccess: async (data) => {
+    onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["todos", email] });
 
       toast.success("Todo created", {
         icon: "✅",
       });
-
-      toast.promise(
-        fetch("/api/v1/webhook", {
-          method: "POST",
-          body: JSON.stringify({
-            id: data.id,
-            email,
-            title: data.title,
-            description: data.description ?? null,
-          }),
-        }),
-        {
-          loading: "AI enhancement is in progress",
-          success: "AI enhancement is complete",
-          error: "Error enhancing todo",
-        }
-      );
     },
     onError: () => {
       toast.error("Error creating todo");
